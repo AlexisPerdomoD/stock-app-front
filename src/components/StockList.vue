@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { capitalize } from 'vue'
 
-import type { Stock } from '@shared/types/stocks'
+import { type Stock, Tendency } from '@shared/types/stocks'
 
 defineProps<{
     stocks: Stock[]
@@ -22,26 +22,30 @@ defineProps<{
                         {{ stock.ticker.toUpperCase() }}
                     </h3>
                     <p class="text-sm text-gray-400">
-                        {{ stock.company_name.split(' ').map(capitalize).join(' ') }}
+                        {{ stock.company.name.split(' ').map(capitalize).join(' ') }}
                     </p>
                 </div>
                 <div
                     :class="
-                        stock.tendency == 1
+                        stock.last_register.tendency == 1
                             ? 'text-[var(--success-color)]'
-                            : stock.tendency === 3
+                            : stock.last_register.tendency === Tendency.Down
                               ? 'text-[var(--error-color)]'
                               : 'text-[var(--muted-txt)]'
                     "
                     class="text-right"
                 >
-                    <div class="text-lg font-semibold">${{ stock.price.toFixed(2) }}</div>
+                    <div class="text-lg font-semibold">
+                        ${{ stock.last_register.price.toFixed(2) }}
+                    </div>
                     <div class="flex items-center text-xs">
-                        <span v-if="stock.tendency == 1">Up valuation</span>
-                        <span v-else-if="stock.tendency == 3">Down valuation</span>
+                        <span v-if="stock.last_register.tendency == Tendency.Up">Up valuation</span>
+                        <span v-else-if="stock.last_register.tendency == Tendency.Down"
+                            >Down valuation</span
+                        >
                         <span v-else>No change</span>
                         <svg
-                            v-if="stock.tendency === 1"
+                            v-if="stock.last_register.tendency === Tendency.Up"
                             xmlns="http://www.w3.org/2000/svg"
                             width="16"
                             height="16"
@@ -84,7 +88,7 @@ defineProps<{
                             height: `${30 + Math.random() * 70}%`,
                             left: `${index * 10}%`,
                             backgroundColor:
-                                stock.tendency === 1
+                                stock.last_register.tendency == Tendency.Up
                                     ? 'rgba(16, 185, 129, 0.2)'
                                     : 'rgba(239, 68, 68, 0.2)'
                         }"

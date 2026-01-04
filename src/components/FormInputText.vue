@@ -15,6 +15,7 @@ type FormInputTextProps = {
 type FormInputTextEmits = {
     (e: 'update:valid', value: boolean): void
     (e: 'update:value', value: string): void
+    (e: 'update:focused', value: boolean): void
 }
 
 const props = defineProps<FormInputTextProps>()
@@ -27,15 +28,20 @@ const isBlurred = ref(true)
 const onFocus = () => {
     showError.value = false
     isBlurred.value = false
+
+    emits('update:focused', true)
 }
 
 const onBlur = () => {
     isBlurred.value = true
     showError.value = !isValid.value && !props.disabled && !props.readonly && value.value !== ''
+
+    emits('update:focused', false)
 }
 
 const onInput = () => {
     isValid.value = props.validatecb(value.value)
+
     emits('update:valid', isValid.value)
     emits('update:value', value.value)
 }
@@ -46,7 +52,7 @@ const showError = ref(false)
 <template>
     <input
         v-model="value"
-        class="w-full rounded-md border border-[var(--secondary-border)] bg-[var(--input-background)] px-3 py-2 text-[var(primary-txt)] focus:ring-2 focus:ring-[var(--ring-primary)] focus:outline-none"
+        class="w-full rounded-md border border-[var(--secondary-border)] bg-[var(--input-background)] px-3 py-2 text-[var(secundary-txt)] focus:ring-2 focus:ring-[var(--ring-primary)] focus:outline-none"
         :class="showError ? 'border-[var(--error-color)] ring-2 ring-[var(--error-color)]' : ''"
         @focus="onFocus"
         @blur="onBlur"

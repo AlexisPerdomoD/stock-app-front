@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineProps<{
-    error: string
+    error: string | { [key: string]: string }
+    details?: string
 }>()
 
 const emit = defineEmits<{
@@ -40,7 +41,18 @@ const closeError = () => {
 
                     <div class="flex-1">
                         <h3 class="mb-1 text-lg font-medium text-white">Error</h3>
-                        <p class="text-sm text-gray-400">{{ error }}</p>
+                        <p v-if="typeof error === 'string'" class="text-sm text-gray-400">
+                            {{ error }}
+                        </p>
+                        <li
+                            v-else
+                            v-for="[key, value] in Object.entries(error)"
+                            class="text-sm text-gray-400"
+                        >
+                            {{ key }}: {{ value }}
+                        </li>
+
+                        <p v-if="details" class="text-sm text-gray-400">{{ details }}</p>
                     </div>
 
                     <button
