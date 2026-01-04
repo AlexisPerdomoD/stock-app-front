@@ -80,7 +80,7 @@ const toggleSaved = () => {
                 <div>
                     <h1 v-if="stock" class="text-xl font-bold">{{ stock.ticker.toUpperCase() }}</h1>
                     <p class="text-sm text-gray-400">
-                        {{ stock?.company_name.split(' ').map(capitalize).join(' ') }}
+                        {{ stock?.company.name.split(' ').map(capitalize).join(' ') }}
                     </p>
                 </div>
                 <button
@@ -97,18 +97,20 @@ const toggleSaved = () => {
         <main class="mx-auto px-4 py-6">
             <div class="mb-8" v-if="stock">
                 <div class="flex items-baseline">
-                    <span class="mr-3 text-3xl font-bold">${{ stock.price.toFixed(2) }}</span>
+                    <span class="mr-3 text-3xl font-bold"
+                        >${{ stock.last_register.price.toFixed(2) }}</span
+                    >
                     <span
                         :class="
-                            stock.tendency === Tendency.Up
+                            stock.last_register.tendency === Tendency.Up
                                 ? 'bg-emerald-500/20 text-emerald-500'
-                                : stock.tendency === Tendency.Down
+                                : stock.last_register.tendency === Tendency.Down
                                   ? 'bg-red-500/20 text-red-500'
                                   : 'bg-gray-500/20 text-gray-500'
                         "
                         class="rounded px-2 py-1 text-sm font-medium"
                     >
-                        {{ mapTendency(stock.tendency) }}
+                        {{ mapTendency(stock.last_register.tendency) }}
                     </span>
                 </div>
                 <p class="mt-1 text-sm text-gray-400">
@@ -130,7 +132,7 @@ const toggleSaved = () => {
                             <div>
                                 <h3 class="text-lg font-semibold">
                                     {{
-                                        recommendation.brokerage_name
+                                        recommendation.brokerage.name
                                             .split(' ')
                                             .map(capitalize)
                                             .join(' ')
