@@ -37,3 +37,13 @@ export type Stock = {
 
     is_saved?: boolean
 }
+
+export type StockStat = {
+    id: string
+    stock_id: string
+    up_count: number
+    side_count: number
+    down_count: number
+    created_at: string // format: 2021-01-01T12:00:00Z
+    updated_at: string // format: 2021-01-01T12:00:00Z
+}
