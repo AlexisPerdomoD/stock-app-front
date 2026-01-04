@@ -5,6 +5,12 @@ export enum Action {
     Sell = 4
 }
 
+export type Brokerage = {
+    id: string
+    name: string
+    created_at: string // format: 2021-01-01T12:00:00Z
+}
+
 /*
 Recommendation
 Represents a recommendation made by a brokerage team.
@@ -17,6 +23,6 @@ export type Recommendation = {
     rating_from: Action
     target_to: number
     target_from: number
-    created_at: string
-    brokerage_name: string
+    created_at: string // format: 2021-01-01T12:00:00Z
+    brokerage: Brokerage
 }

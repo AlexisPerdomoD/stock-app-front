@@ -1,57 +1,41 @@
 import { API_URL, APi_SESSION_KEY } from '@shared/constants'
-import type { PaginationPayload, Result } from '@shared/types'
+import { ApiError, type PaginationPayload } from '@shared/types'
 import type { Recommendation } from '@shared/types/recommendations'
 
-export async function getRecommendationsService(
+import { withRetryResult } from '../helpers/retry'
+
+async function getRecommendations(
     stockID: string,
     query: string
-): Promise<Result<PaginationPayload<Recommendation>>> {
-    try {
-        const url = `${API_URL}/recommendations/` + stockID + `?${query}`
+): Promise<PaginationPayload<Recommendation>> {
+    const url = `${API_URL}/api/v1/recommendations/` + stockID + `?${query}`
 
-        const authToken = sessionStorage.getItem(APi_SESSION_KEY)
-        if (!authToken) {
-            return {
-                ok: false,
-                status: 401,
-                message: 'Session expired, please login again'
-            }
-        }
-
-        const res = await fetch(url, {
-            method: 'get',
-            headers: {
-                Authorization: `Bearer ${authToken}`,
-                'Content-Type': 'application/json'
-            }
-        })
-
-        if (!res.ok) {
-            if (res.status === 401) {
-                sessionStorage.removeItem(APi_SESSION_KEY)
-                return {
-                    ok: false,
-                    status: 401,
-                    message: 'Session expired, please login again'
-                }
-            }
-            return {
-                ok: false,
-                status: res.status,
-                message: 'Failed to fetch stocks recommendations'
-            }
-        }
-        const data = await res.json()
-        return {
-            ok: true,
-            data: data as PaginationPayload<Recommendation>
-        }
-    } catch {
-        return {
-            ok: false,
-            status: 500,
-            message:
-                'Something went wrong while fetching stocks  recommendations from the server, please try again later'
-        }
+    const authToken = sessionStorage.getItem(APi_SESSION_KEY)
+    if (!authToken) {
+        throw new ApiError('No session found, please login again', 401)
     }
+
+    const res = await fetch(url, {
+        method: 'get',
+        headers: {
+            Authorization: `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+        }
+    })
+
+    if (!res.ok) {
+        if (res.status === 401) {
+            sessionStorage.removeItem(APi_SESSION_KEY)
+            throw new ApiError('Session expired, please login again', 401)
+        }
+
+        const body = await res.json()
+        const message = body?.message ?? 'Oops, something went wrong, please try again later'
+        const details = body?.issues
+        throw new ApiError(message, res.status, details)
+    }
+
+    return await res.json()
 }
+
+export const getRecommendationsService = withRetryResult(getRecommendations, 3)

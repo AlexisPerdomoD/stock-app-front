@@ -4,7 +4,7 @@ import type { Stock } from '@shared/types/stocks'
 
 export async function getStockService(stockID: string): Promise<Result<Stock>> {
     try {
-        const url = `${API_URL}/stocks/` + stockID
+        const url = `${API_URL}/api/v1/stocks/` + stockID
 
         const authToken = sessionStorage.getItem(APi_SESSION_KEY)
 

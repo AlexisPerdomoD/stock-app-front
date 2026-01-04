@@ -1,6 +1,8 @@
 import { API_URL, APi_SESSION_KEY } from '@shared/constants'
-import type { Nullable, PaginationPayload, Result } from '@shared/types'
+import { ApiError, type Nullable, type PaginationPayload } from '@shared/types'
 import type { Stock } from '@shared/types/stocks'
+
+import { withRetryResult } from '../helpers/retry'
 
 export enum OrderByStocks {
     ByNewest = '',
@@ -21,56 +23,36 @@ export type StockFilters = {
     limit: 25
 }
 
-export async function getStocksService(
-    byUser: boolean,
-    query: string
-): Promise<Result<PaginationPayload<Stock>>> {
-    try {
-        const url = byUser ? `${API_URL}/users/stocks` : `${API_URL}/stocks` + `?${query}`
+async function getStocks(byUser: boolean, query: string): Promise<PaginationPayload<Stock>> {
+    const url = byUser
+        ? `${API_URL}/api/v1/stocks/favorites`
+        : `${API_URL}/api/v1/stocks` + `?${query}`
 
-        const authToken = sessionStorage.getItem(APi_SESSION_KEY)
-        if (!authToken) {
-            return {
-                ok: false,
-                status: 401,
-                message: 'Session expired, please login again'
-            }
-        }
-
-        const res = await fetch(url, {
-            method: 'get',
-            headers: {
-                Authorization: `Bearer ${authToken}`,
-                'Content-Type': 'application/json'
-            }
-        })
-
-        if (!res.ok) {
-            if (res.status === 401) {
-                sessionStorage.removeItem(APi_SESSION_KEY)
-                return {
-                    ok: false,
-                    status: 401,
-                    message: 'Session expired, please login again'
-                }
-            }
-            return {
-                ok: false,
-                status: res.status,
-                message: 'Failed to fetch stocks'
-            }
-        }
-        const data = await res.json()
-        return {
-            ok: true,
-            data: data as PaginationPayload<Stock>
-        }
-    } catch {
-        return {
-            ok: false,
-            status: 500,
-            message:
-                'Something went wrong while fetching stocks from the server, please try again later'
-        }
+    const authToken = sessionStorage.getItem(APi_SESSION_KEY)
+    if (!authToken) {
+        throw new ApiError('No session found, please login again', 401)
     }
+
+    const res = await fetch(url, {
+        method: 'get',
+        headers: {
+            Authorization: `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+        }
+    })
+
+    if (!res.ok) {
+        if (res.status === 401) {
+            sessionStorage.removeItem(APi_SESSION_KEY)
+            throw new ApiError('Session expired, please login again', 401)
+        }
+        const body = await res.json()
+        const message = body?.message ?? 'Oops, something went wrong, please try again later'
+        const details = body?.issues
+        throw new ApiError(message, res.status, details)
+    }
+
+    return await res.json()
 }
+
+export const getStocksService = withRetryResult(getStocks, 3)
