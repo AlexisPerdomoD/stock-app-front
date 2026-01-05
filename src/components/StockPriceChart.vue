@@ -25,6 +25,11 @@ const priceRange = computed(() => {
     const prices = sortedRegisters.value.map((r) => r.price)
     const min = Math.min(...prices)
     const max = Math.max(...prices)
+    // Si solo hay un precio, crear un rango artificial para evitar división por cero
+    if (min === max) {
+        const price = min
+        return { min: price * 0.95, max: price * 1.05 }
+    }
     const padding = (max - min) * 0.1
     return { min: min - padding, max: max + padding }
 })
@@ -35,11 +40,19 @@ const padding = { top: 20, right: 20, bottom: 40, left: 60 }
 
 const getX = (index: number) => {
     const availableWidth = chartWidth - padding.left - padding.right
+    // Si solo hay un elemento, centrarlo
+    if (sortedRegisters.value.length === 1) {
+        return padding.left + availableWidth / 2
+    }
     return padding.left + (index / (sortedRegisters.value.length - 1)) * availableWidth
 }
 
 const getY = (price: number) => {
     const availableHeight = chartHeight - padding.top - padding.bottom
+    // Si solo hay un elemento, centrarlo verticalmente
+    if (sortedRegisters.value.length === 1) {
+        return padding.top + availableHeight / 2
+    }
     const normalized =
         (price - priceRange.value.min) / (priceRange.value.max - priceRange.value.min)
     return chartHeight - padding.bottom - normalized * availableHeight
@@ -133,12 +146,15 @@ const xAxisLabels = computed(() => {
     return labels
 })
 
-const handleMouseMove = (event: MouseEvent, index: number) => {
+const handleMouseMove = (_event: MouseEvent, index: number) => {
     hoveredIndex.value = index
-    const rect = (event.currentTarget as SVGElement).getBoundingClientRect()
+    const point = sortedRegisters.value[index]
+    const pointX = getX(index)
+    const pointY = getY(point.price)
+
     tooltip.value = {
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
+        x: pointX,
+        y: pointY,
         visible: true
     }
 }
@@ -204,7 +220,7 @@ const getTendencyLabel = (tendency: Tendency) => {
             <svg
                 :viewBox="`0 0 ${chartWidth} ${chartHeight}`"
                 class="w-full"
-                style="max-height: 400px"
+                style="max-height: 450px"
             >
                 <!-- Grid lines -->
                 <g class="grid-lines">
@@ -268,7 +284,7 @@ const getTendencyLabel = (tendency: Tendency) => {
                         :y="label.y"
                         text-anchor="end"
                         dominant-baseline="middle"
-                        class="fill-gray-400 text-xs"
+                        class="bg-red-300 fill-gray-400 text-xs"
                     >
                         {{ formatPrice(label.value) }}
                     </text>
