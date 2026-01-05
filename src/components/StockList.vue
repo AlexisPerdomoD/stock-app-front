@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { capitalize } from 'vue'
 
+import { formatTimeAgo } from '@/shared/helpers/time'
 import { type Stock, Tendency } from '@shared/types/stocks'
 
 defineProps<{
@@ -27,7 +28,7 @@ defineProps<{
                 </div>
                 <div
                     :class="
-                        stock.last_register.tendency == 1
+                        stock.last_register.tendency == Tendency.Up
                             ? 'text-[var(--success-color)]'
                             : stock.last_register.tendency === Tendency.Down
                               ? 'text-[var(--error-color)]'
@@ -38,11 +39,9 @@ defineProps<{
                     <div class="text-lg font-semibold">
                         ${{ stock.last_register.price.toFixed(2) }}
                     </div>
-                    <div class="flex items-center text-xs">
-                        <span v-if="stock.last_register.tendency == Tendency.Up">Up valuation</span>
-                        <span v-else-if="stock.last_register.tendency == Tendency.Down"
-                            >Down valuation</span
-                        >
+                    <div class="flex justify-end text-xs">
+                        <span v-if="stock.last_register.tendency === Tendency.Up">Up</span>
+                        <span v-else-if="stock.last_register.tendency === Tendency.Down">Down</span>
                         <span v-else>No change</span>
                         <svg
                             v-if="stock.last_register.tendency === Tendency.Up"
@@ -77,27 +76,10 @@ defineProps<{
                     </div>
                 </div>
             </div>
-            <div class="h-12 overflow-hidden rounded bg-gray-900">
-                <!-- Simple chart placeholder mock-->
-                <div class="relative h-full w-full">
-                    <div
-                        v-for="(point, index) in 10"
-                        :key="index"
-                        class="absolute bottom-0 w-[8%]"
-                        :style="{
-                            height: `${30 + Math.random() * 70}%`,
-                            left: `${index * 10}%`,
-                            backgroundColor:
-                                stock.last_register.tendency == Tendency.Up
-                                    ? 'rgba(16, 185, 129, 0.2)'
-                                    : 'rgba(239, 68, 68, 0.2)'
-                        }"
-                    ></div>
-                </div>
-            </div>
             <!-- Date Range -->
             <p class="mt-2 text-xs text-[var(--muted-txt)]">
-                Updated at {{ new Date(stock.updated_at).toLocaleString() }}
+                Updated at
+                {{ formatTimeAgo(new Date(stock.updated_at)) }}
             </p>
         </div>
     </div>
