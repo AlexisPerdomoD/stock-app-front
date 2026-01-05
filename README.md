@@ -39,17 +39,19 @@ VITE_APP_SESSION_KEY=stock-app-session
 ## Screenshots
 
 ### Home Page
-
-![image](https://github.com/user-attachments/assets/309950ab-f9c1-4900-a2c8-eaeadad626dd)
+<img width="1794" height="1217" alt="image" src="https://github.com/user-attachments/assets/4724e65b-917c-48c0-8a91-b0502e21f2de" />
 
 ### Home Page Mobile
+<img width="567" height="1041" alt="image" src="https://github.com/user-attachments/assets/f0f135d1-5fb9-4be7-a0e7-f5ca3660f109" />
 
-![image](https://github.com/user-attachments/assets/994eb1e1-119b-4fbf-a935-8901cda711e7)
+### Detailed Stock View 
+<img width="1804" height="1242" alt="image" src="https://github.com/user-attachments/assets/8287d14a-4a73-4772-9877-0c225f654637" />
+
+### Detailed Stock View Mobile 
+<img width="520" height="1250" alt="image" src="https://github.com/user-attachments/assets/d9062887-6ce2-45a5-a7d0-deff2530e755" />
 
 ### expired session view
-
 ![image](https://github.com/user-attachments/assets/504dc819-f41d-4ae8-99ae-8553131f3bbc)
 
 ### Login Page
-
 ![image](https://github.com/user-attachments/assets/fe61bc24-fb2e-4aca-afaa-edc1bbdadf02)
