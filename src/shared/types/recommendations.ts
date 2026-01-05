@@ -1,8 +1,8 @@
 export enum Action {
-    Buy = 1,
-    Hold = 2,
-    Neutral = 3,
-    Sell = 4
+    Buy = 'buy',
+    Hold = 'hold',
+    Neutral = 'neutral',
+    Sell = 'sell'
 }
 
 export type Brokerage = {

@@ -1,7 +1,7 @@
 export enum Tendency {
-    Up = 1,
-    Down = 3,
-    Neutral = 2
+    Up = 'up',
+    Down = 'down',
+    Safe = 'safe'
 }
 
 export type Market = {

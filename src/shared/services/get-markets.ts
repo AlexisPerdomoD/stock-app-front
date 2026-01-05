@@ -4,7 +4,7 @@ import { ApiError } from '../types'
 import type { Market } from '../types/stocks'
 
 async function getMarkets(): Promise<Market[]> {
-    const url = `${API_URL}/api/v1/markets/`
+    const url = `${API_URL}/api/v1/markets`
 
     const authToken = sessionStorage.getItem(APi_SESSION_KEY)
     if (!authToken) {
@@ -12,7 +12,7 @@ async function getMarkets(): Promise<Market[]> {
     }
 
     const res = await fetch(url, {
-        method: 'get',
+        method: 'GET',
         headers: {
             Authorization: `Bearer ${authToken}`,
             'Content-Type': 'application/json'

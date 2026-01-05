@@ -3,7 +3,7 @@ import { withRetryResult } from '../helpers/retry'
 import { ApiError } from '../types'
 import type { StockStat } from '../types/stocks'
 
-async function getStockStats(stockID: number): Promise<StockStat[]> {
+async function getStockStats(stockID: string): Promise<StockStat> {
     const url = `${API_URL}/api/v1/stocks/${stockID}/registers/tendency`
 
     const authToken = sessionStorage.getItem(APi_SESSION_KEY)

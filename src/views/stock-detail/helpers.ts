@@ -4,7 +4,6 @@ import { getStockService } from '@shared/services/get-stock'
 import { removeStockService } from '@shared/services/remove-stock'
 import { saveStockService } from '@shared/services/save-stock'
 import type { Err, Nullable } from '@shared/types'
-import { Action } from '@shared/types/recommendations'
 import { type Stock, Tendency } from '@shared/types/stocks'
 
 export async function toggleSavedCb(
@@ -34,19 +33,6 @@ export async function toggleSavedCb(
 
     stock.value = update.data
     loading.value = false
-}
-
-export const mapAction = (action: Action) => {
-    switch (action) {
-        case Action.Buy:
-            return 'Buy'
-        case Action.Sell:
-            return 'Sell'
-        case Action.Hold:
-            return 'Hold'
-        default:
-            return 'Neutral'
-    }
 }
 
 export const mapTendency = (tendency: Tendency) => {

@@ -19,6 +19,7 @@ export type StockFilters = {
     greater: number
     orderby: OrderByStocks
     search: Nullable<string>
+    market: Nullable<string>
     page: number
     limit: 25
 }

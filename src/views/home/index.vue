@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import Pagination from '@/components/Pagination.vue'
+import { getMarketsService } from '@/shared/services/get-markets'
 import { OrderByStocks, type StockFilters } from '@/shared/services/get-stocks'
 import ErrorModal from '@components/ErrorModal.vue'
 import Header from '@components/Header.vue'
@@ -11,7 +12,7 @@ import StockList from '@components/StockList.vue'
 import SearchIcon from '@components/icons/SearchIcon.vue'
 import VoidIcon from '@components/icons/VoidIcon.vue'
 import type { Err, Nullable } from '@shared/types'
-import type { Stock } from '@shared/types/stocks'
+import type { Market, Stock } from '@shared/types/stocks'
 import { useDebounceFn } from '@vueuse/core'
 
 import { SearchQueryHandler, getStocksCb } from './helpers'
@@ -23,6 +24,7 @@ const props = defineProps<{
     greater?: string
     page?: string
     limit?: string
+    market?: string
     byUser: boolean
 }>()
 
@@ -32,6 +34,7 @@ const filters = ref<StockFilters>({
     greater: props.greater ? parseInt(props.greater) : 0,
     orderby: props.orderby ?? OrderByStocks.ByNewest,
     search: props.search ?? null,
+    market: props.market ?? null,
     page: props.page ? parseInt(props.page) : 1,
     limit: 25
 })
@@ -39,6 +42,7 @@ const filters = ref<StockFilters>({
 const router = useRouter()
 const route = useRoute()
 const stocks = ref<Stock[]>([])
+const markets = ref<Market[]>([])
 const totalRecords = ref<number>(0)
 const totalPages = ref<number>(0)
 const error = ref<Nullable<Err>>(null)
@@ -52,6 +56,16 @@ const onCloseError = () => {
     }
     error.value = null
 }
+
+onMounted(() => {
+    getMarketsService().then((result) => {
+        if (!result.ok) {
+            error.value = result
+            return
+        }
+        markets.value = result.data
+    })
+})
 
 watch(
     () => route.query,
@@ -87,6 +101,38 @@ const onStockClick = (stock: Stock) => {
 
             <div class="flex flex-wrap gap-4">
                 <div class="min-w-[120px] flex-1">
+                    <label class="mb-1 block text-xs text-gray-400">Data source</label>
+                    <select
+                        :disabled="loading"
+                        v-model="filters.market"
+                        @change="searchQueryHandler.setFilter('market', filters.market)"
+                        class="w-full rounded-md border border-[var(--primary-border)] bg-[var(--secondary-background)] px-3 py-2 text-[var(--primary-txt)] focus:ring-1 focus:ring-[var(--ring-primary)] focus:outline-none"
+                    >
+                        <option :value="null">All</option>
+                        <option v-for="market in markets" :key="market.id" :value="market.id">
+                            {{ market.name }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="min-w-[120px] flex-1">
+                    <label class="mb-1 block text-xs text-gray-400">Order By</label>
+                    <select
+                        :disabled="loading"
+                        v-model="filters.orderby"
+                        @change="searchQueryHandler.setFilter('orderby', filters.orderby)"
+                        class="w-full rounded-md border border-[var(--primary-border)] bg-[var(--secondary-background)] px-3 py-2 text-[var(--primary-txt)] focus:ring-1 focus:ring-[var(--ring-primary)] focus:outline-none"
+                    >
+                        <option :value="OrderByStocks.ByNewest">Newest updates</option>
+                        <option :value="OrderByStocks.ByOldest">Oldest updated</option>
+                        <option :value="OrderByStocks.TendencyAsc">Must valuation</option>
+                        <option :value="OrderByStocks.TendencyDesc">Less valuation</option>
+                        <option :value="OrderByStocks.PriceAsc">Cheapest</option>
+                        <option :value="OrderByStocks.PriceDesc">Most expensive</option>
+                    </select>
+                </div>
+
+                <div class="min-w-[120px] flex-1">
                     <label class="mb-1 block text-xs text-gray-400">Min Price ($)</label>
                     <input
                         type="number"
@@ -108,22 +154,7 @@ const onStockClick = (stock: Stock) => {
                         class="w-full rounded-md border border-[var(--primary-border)] bg-[var(--secondary-background)] px-3 py-1.5 text-[var(--primary-txt)] focus:ring-1 focus:ring-[var(--ring-primary)] focus:outline-none"
                     />
                 </div>
-                <div class="min-w-[120px] flex-1">
-                    <label class="mb-1 block text-xs text-gray-400">Order By</label>
-                    <select
-                        :disabled="loading"
-                        v-model="filters.orderby"
-                        @change="searchQueryHandler.setFilter('orderby', filters.orderby)"
-                        class="w-full rounded-md border border-[var(--primary-border)] bg-[var(--secondary-background)] px-3 py-2 text-[var(--primary-txt)] focus:ring-1 focus:ring-[var(--ring-primary)] focus:outline-none"
-                    >
-                        <option :value="OrderByStocks.ByNewest">Newest updates</option>
-                        <option :value="OrderByStocks.ByOldest">Oldest updated</option>
-                        <option :value="OrderByStocks.TendencyAsc">Must valuation</option>
-                        <option :value="OrderByStocks.TendencyDesc">Must valuation</option>
-                        <option :value="OrderByStocks.PriceAsc">Cheapest</option>
-                        <option :value="OrderByStocks.PriceDesc">Most expensive</option>
-                    </select>
-                </div>
+
                 <div class="flex items-end">
                     <PrimaryBtn
                         @click="searchQueryHandler.clearFilters"

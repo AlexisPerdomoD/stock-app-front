@@ -16,7 +16,8 @@ const router = createRouter({
                 greater: route.query.greater,
                 page: route.query.page,
                 limit: route.query.limit,
-                byUser: route.query.byuser === 'true'
+                byUser: route.query.byuser === 'true',
+                market: route.query.market
             })
         },
         {

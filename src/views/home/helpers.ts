@@ -31,6 +31,10 @@ export function getStocksCb(
         searchParams += `&greater=${filters.value.greater}`
     }
 
+    if (filters.value.market) {
+        searchParams += `&market=${filters.value.market}`
+    }
+
     if (filters.value.page) {
         searchParams += `&page=${filters.value.page}`
     }
@@ -45,6 +49,7 @@ export function getStocksCb(
             error.value = result
             return
         }
+
         stocks.value = result.data.items
         totalRecords.value = result.data.total_size
         totalPages.value = result.data.total_pages
@@ -65,6 +70,7 @@ export class SearchQueryHandler {
     clearFilters() {
         this._filters.value = {
             byUser: this._filters.value.byUser,
+            market: null,
             lower: 5000,
             greater: 0,
             orderby: OrderByStocks.ByNewest,
